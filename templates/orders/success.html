@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card page-card text-center">
+            <div class="card-body py-5">
+                <div class="mb-3 fs-1">✅</div>
+                <h1 class="h2 mb-3">Замовлення успішно оформлено</h1>
+                <p class="text-muted mb-4">Дякуємо! Наша команда вже отримала ваше замовлення та почала його готувати.</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="{% url 'menu' %}" class="btn btn-danger">Повернутися в меню</a>
+                    <a href="{% url 'cart_detail' %}" class="btn btn-outline-secondary">Відкрити кошик</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

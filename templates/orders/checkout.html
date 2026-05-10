@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card page-card">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3">Дані для оформлення</h1>
+                <p class="text-muted">Заповніть деталі доставки, щоб завершити замовлення.</p>
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.name.id_for_label }}">Ім'я</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.phone.id_for_label }}">Телефон</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="{{ form.address.id_for_label }}">Адреса</label>
+                        {{ form.address }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.delivery_type.id_for_label }}">Тип доставки</label>
+                        {{ form.delivery_type }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.payment_method.id_for_label }}">Спосіб оплати</label>
+                        {{ form.payment_method }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="{{ form.comment.id_for_label }}">Коментар</label>
+                        {{ form.comment }}
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-danger btn-lg w-100">Підтвердити замовлення</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card page-card border-danger">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Підсумок</h2>
+                <p class="text-muted mb-2">Загальна сума</p>
+                <p class="display-6 text-danger fw-bold mb-0">{{ cart.get_total_price }} грн</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

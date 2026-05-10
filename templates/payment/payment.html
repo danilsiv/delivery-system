@@ -1,16 +1,24 @@
-<form method="POST"
-      action="https://www.liqpay.ua/api/3/checkout">
+{% extends 'base.html' %}
 
-    <input type="hidden"
-           name="data"
-           value="{{ data }}">
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card page-card border-danger">
+            <div class="card-body p-4 p-md-5 text-center">
+                <h1 class="h3 mb-2">Оплата замовлення #{{ order.id }}</h1>
+                <p class="text-muted mb-4">Безпечна оплата через LiqPay.</p>
+                <p class="small text-muted mb-1">Сума до сплати</p>
+                <p class="display-6 fw-bold text-danger mb-4">{{ order.total_price }} грн</p>
 
-    <input type="hidden"
-           name="signature"
-           value="{{ signature }}">
+                <form method="post" action="https://www.liqpay.ua/api/3/checkout">
+                    <input type="hidden" name="data" value="{{ data }}">
+                    <input type="hidden" name="signature" value="{{ signature }}">
+                    <button type="submit" class="btn btn-danger btn-lg px-5">Оплатити зараз</button>
+                </form>
 
-    <button type="submit">
-        Pay
-    </button>
-
-</form>
+                <p class="small text-muted mt-3 mb-0">Після успішної оплати ви повернетеся на сторінку підтвердження замовлення.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

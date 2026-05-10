@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <div class="card page-card">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3">Раді бачити знову</h1>
+                <p class="text-muted">Увійдіть, щоб продовжити замовляти улюблені страви.</p>
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-12">
+                        <label class="form-label" for="{{ form.username.id_for_label }}">Ім'я користувача</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="{{ form.password.id_for_label }}">Пароль</label>
+                        {{ form.password }}
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-danger w-100">Увійти</button>
+                    </div>
+                </form>
+                <p class="small text-muted mt-3 mb-0">Ще немає акаунта? <a href="{% url 'register' %}">Створити</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
