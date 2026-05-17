@@ -7,7 +7,7 @@
 </div>
 
 {% if cart_items %}
-    <div class="card page-card mb-4">
+    <div class="card page-card mb-4" id="cart-table-card">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead class="table-light">
@@ -21,13 +21,39 @@
                 </thead>
                 <tbody>
                     {% for item in cart_items %}
-                        <tr>
+                        <tr data-product-id="{{ item.product.id }}">
                             <td class="fw-semibold">{{ item.product.name }}</td>
-                            <td class="text-center">{{ item.quantity }}</td>
-                            <td class="text-end">{{ item.product.price }} грн</td>
-                            <td class="text-end fw-semibold">{{ item.line_total }} грн</td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-secondary js-decrease"
+                                        data-url="{% url 'update_cart_quantity' item.product.id %}"
+                                        data-quantity="{{ item.quantity }}"
+                                    >
+                                        -
+                                    </button>
+                                    <button type="button" class="btn btn-light js-quantity-label" disabled>{{ item.quantity }}</button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-secondary js-increase"
+                                        data-url="{% url 'update_cart_quantity' item.product.id %}"
+                                        data-quantity="{{ item.quantity }}"
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="text-end js-price">{{ item.product.price }} грн</td>
+                            <td class="text-end fw-semibold js-line-total">{{ item.line_total }} грн</td>
                             <td class="text-end">
-                                <a href="{% url 'remove_from_cart' item.product.id %}" class="btn btn-sm btn-outline-danger">Видалити</a>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger js-remove-item"
+                                    data-url="{% url 'remove_from_cart' item.product.id %}"
+                                >
+                                    Видалити
+                                </button>
                             </td>
                         </tr>
                     {% endfor %}
@@ -36,13 +62,20 @@
         </div>
     </div>
 
-    <div class="card page-card">
+    <div class="card page-card" id="cart-summary-card">
         <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
                 <p class="text-muted mb-1">Сума замовлення</p>
-                <h2 class="h3 mb-0 text-danger">{{ total_price }} грн</h2>
+                <h2 class="h3 mb-0 text-danger"><span id="cart-total-price">{{ total_price }}</span> грн</h2>
             </div>
             <a href="{% url 'checkout' %}" class="btn btn-danger btn-lg px-4">Оформити замовлення</a>
+        </div>
+    </div>
+    <div class="card page-card text-center d-none" id="empty-cart-card">
+        <div class="card-body py-5">
+            <h2 class="h4">Ваш кошик порожній</h2>
+            <p class="text-muted">Додайте смачні страви з меню, щоб зробити перше замовлення.</p>
+            <a href="{% url 'menu' %}" class="btn btn-danger">Переглянути меню</a>
         </div>
     </div>
 {% else %}
@@ -53,5 +86,85 @@
             <a href="{% url 'menu' %}" class="btn btn-danger">Переглянути меню</a>
         </div>
     </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if cart_items %}
+<script>
+    (function () {
+        var cartBadge = document.getElementById('cart-count-badge');
+        var totalPriceEl = document.getElementById('cart-total-price');
+        var tableCard = document.getElementById('cart-table-card');
+        var summaryCard = document.getElementById('cart-summary-card');
+        var emptyCard = document.getElementById('empty-cart-card');
+
+        function requestUpdate(url, quantity) {
+            var targetUrl = url + '?quantity=' + encodeURIComponent(quantity);
+            return fetch(targetUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (response) { return response.json(); });
+        }
+
+        function applyResponse(row, data) {
+            if (!data.ok) {
+                return;
+            }
+            cartBadge.textContent = data.cart_items_count;
+            totalPriceEl.textContent = data.total_price;
+
+            if (data.removed) {
+                row.remove();
+            } else {
+                var quantityLabel = row.querySelector('.js-quantity-label');
+                var decreaseBtn = row.querySelector('.js-decrease');
+                var increaseBtn = row.querySelector('.js-increase');
+                var lineTotal = row.querySelector('.js-line-total');
+
+                quantityLabel.textContent = data.quantity;
+                decreaseBtn.dataset.quantity = data.quantity;
+                increaseBtn.dataset.quantity = data.quantity;
+                lineTotal.textContent = data.line_total + ' грн';
+            }
+
+            if (!document.querySelector('tbody tr[data-product-id]')) {
+                tableCard.classList.add('d-none');
+                summaryCard.classList.add('d-none');
+                emptyCard.classList.remove('d-none');
+            }
+        }
+
+        document.querySelectorAll('.js-increase').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var row = button.closest('tr');
+                var current = parseInt(button.dataset.quantity, 10);
+                requestUpdate(button.dataset.url, current + 1).then(function (data) {
+                    applyResponse(row, data);
+                });
+            });
+        });
+
+        document.querySelectorAll('.js-decrease').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var row = button.closest('tr');
+                var current = parseInt(button.dataset.quantity, 10);
+                requestUpdate(button.dataset.url, current - 1).then(function (data) {
+                    applyResponse(row, data);
+                });
+            });
+        });
+
+        document.querySelectorAll('.js-remove-item').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var row = button.closest('tr');
+                fetch(button.dataset.url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) {
+                        data.removed = true;
+                        applyResponse(row, data);
+                    });
+            });
+        });
+    })();
+</script>
 {% endif %}
 {% endblock %}

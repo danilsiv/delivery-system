@@ -48,7 +48,12 @@
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item"><a class="nav-link" href="{% url 'menu' %}">Меню</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'cart_detail' %}">Кошик</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2" href="{% url 'cart_detail' %}">
+                            Кошик
+                            <span id="cart-count-badge" class="badge rounded-pill text-bg-light">{{ cart_items_count }}</span>
+                        </a>
+                    </li>
                     {% if request.user.is_authenticated %}
                         <li class="nav-item"><a class="nav-link" href="{% url 'checkout' %}">Оформлення</a></li>
                         {% if request.user.role == 'driver' %}
@@ -101,5 +106,6 @@
             renderButton();
         })();
     </script>
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

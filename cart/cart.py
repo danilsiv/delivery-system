@@ -21,6 +21,18 @@ class Cart:
         self.cart[product_id]['quantity'] += quantity
         self.save()
 
+    def set_quantity(self, product_id, quantity):
+        product_id = str(product_id)
+        quantity = int(quantity)
+
+        if quantity <= 0:
+            self.remove(product_id)
+            return
+
+        if product_id in self.cart:
+            self.cart[product_id]['quantity'] = quantity
+            self.save()
+
     def remove(self, product_id):
         product_id = str(product_id)
         if product_id in self.cart:
